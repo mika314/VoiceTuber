@@ -11,6 +11,7 @@ public:
 #undef SER_PROP_LIST
 
   static constexpr const char *className = "Root";
+  auto bg(ImVec4 v) -> void { clearColor = v; }
   Root(class Lib &, Undo &);
   ~Root() final;
 

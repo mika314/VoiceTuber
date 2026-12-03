@@ -13,6 +13,11 @@ public:
 
   static constexpr const char *className = "Bouncer2";
   Bouncer2(Lib &, Undo &, class AudioIn &, std::string name);
+  auto set(float aStrength, float aEasing) -> void
+  {
+    strength = aStrength;
+    easing = aEasing;
+  }
 
 private:
   float strength = 100.f;

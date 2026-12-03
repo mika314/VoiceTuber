@@ -24,6 +24,13 @@ SpriteSheet::SpriteSheet(Lib &lib, Undo &aUndo, const std::filesystem::path &pat
 {
 }
 
+auto SpriteSheet::grid(int aCols, int aRows, int aNumFrames) -> void
+{
+  cols = aCols;
+  rows = aRows;
+  numFrames_ = aNumFrames;
+}
+
 auto SpriteSheet::render() -> void
 {
   glEnable(GL_TEXTURE_2D);

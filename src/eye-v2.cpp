@@ -31,6 +31,8 @@ auto EyeV2::do_clone() const -> std::shared_ptr<Node>
 auto EyeV2::render(float dt, Node *hovered, Node *selected) -> void
 {
   auto clampMouse = [&]() {
+    if (lookDir)
+      return *lookDir * radius;
     const auto mousePivot = (mouse - pivot()) * followStrength / 100.f;
     const auto distance = glm::length(mousePivot);
 
@@ -186,8 +188,14 @@ auto EyeV2::renderUi() -> void
   }
 }
 
+auto EyeV2::lookAt(glm::vec2 dir) -> void
+{
+  lookDir = dir;
+}
+
 auto EyeV2::ingest(const glm::mat4 &projMat, glm::vec2 v) -> void
 {
+  lookDir = std::nullopt;
   v.x -= screenTopLeft.x;
   v.y -= screenTopLeft.y;
   auto &io = ImGui::GetIO();

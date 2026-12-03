@@ -16,6 +16,7 @@ public:
 #undef SER_PROP_LIST
 
   Mouth(class Wav2Visemes &, Lib &, Undo &, const std::filesystem::path &);
+  auto sheet() -> S & { return sprite; }
   ~Mouth() final;
 
   constexpr static const char *className = ClassName::v;

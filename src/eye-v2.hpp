@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 #include <functional>
 #include "anim-sprite.hpp"
 #include "mouse-sink.hpp"
@@ -33,5 +34,7 @@ private:
   auto renderUi() -> void final;
   auto save(OStrm &) const -> void final;
   auto ingest(const glm::mat4 &projMat, glm::vec2 v) -> void final;
+  auto lookAt(glm::vec2 dir) -> void final;
+  std::optional<glm::vec2> lookDir;
   auto do_clone() const -> std::shared_ptr<Node> final;
 };

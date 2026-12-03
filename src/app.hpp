@@ -1,6 +1,7 @@
 #pragma once
 #include "audio-in.hpp"
 #include "audio-out.hpp"
+#include "control.hpp"
 #include "azure-tts.hpp"
 #include "dialog.hpp"
 #include "http-client.hpp"
@@ -69,11 +70,14 @@ private:
   int width, height;
   uv::Timer renderTimer;
   uv::Idle renderIdle;
+  std::unique_ptr<Control> control;
 
   auto addNode(const std::string &class_, const std::string &name) -> void;
   auto cancel() -> void;
   auto droppedFile(std::string) -> void;
   auto loadPrj() -> void;
+  auto makeRobot() -> void;
+  auto onControl(const std::string &) -> void;
   auto processIo() -> void;
   auto render(float dt) -> void;
   auto renderTree(Node &) -> void;

@@ -21,6 +21,7 @@ public:
   SpriteSheet(Lib &, Undo &, const std::filesystem::path &path);
   auto frame() const -> int;
   auto frame(int) -> void;
+  auto grid(int cols, int rows, int numFrames) -> void;
   auto h() const -> float;
   auto isTransparent(glm::vec2) const -> bool;
   auto load(IStrm &) -> void;

@@ -13,6 +13,8 @@
 #include "eye.hpp"
 #include "file-open.hpp"
 #include "imgui-helpers.hpp"
+#include "look-blink.hpp"
+#include "text.hpp"
 #include "input-dialog.hpp"
 #include "message-dialog.hpp"
 #include "mouth.hpp"
@@ -153,18 +155,120 @@ App::App(sdl::Window &aWindow, int argc, char *argv[])
   saveFactory.reg<AiMouth>([this](std::string name) {
     return std::make_unique<AiMouth>(lib, undo, audioIn, audioOut, wav2Visemes, std::move(name));
   });
+  saveFactory.reg<LookBlink>([this](std::string name) {
+    return std::make_unique<LookBlink>(mouseTracking, lib, undo, std::move(name));
+  });
   saveFactory.reg<SpriteSheetBlink>(
     [this](std::string name) { return std::make_unique<SpriteSheetBlink>(lib, undo, std::move(name)); });
   saveFactory.reg<ImageListBlink>(
     [this](std::string name) { return std::make_unique<ImageListBlink>(lib, undo, std::move(name)); });
 
+  if (argc == 3 && std::string_view{argv[1]} == "--make-robot")
+  {
+    std::filesystem::current_path(argv[2]);
+    makeRobot();
+    savePrj();
+    SPDLOG_INFO("wrote {}/prj.tpp", argv[2]);
+    std::exit(0);
+  }
   if (argc == 2)
   {
     std::filesystem::current_path(argv[1]);
     showUi = false;
     loadPrj();
   }
+  // Driven by an AI instead of a person (lets-play's Vera): her voice as the input, her moods and looks through a
+  // control socket.
+  if (const auto dev = std::getenv("VOICETUBER_AUDIO_IN"); dev && *dev)
+    audioIn.updateDevice(dev);
+  if (const auto path = std::getenv("VOICETUBER_CONTROL"); path && *path)
+  {
+    control = std::make_unique<Control>(uv.loop(), path, [this](const std::string &line) { onControl(line); });
+    // The project is made once (--make-robot) and only shown: no imgui.ini written into its folder.
+    ImGui::GetIO().IniFilename = nullptr;
+  }
   setupRendering();
+}
+
+auto App::onControl(const std::string &line) -> void
+{
+  auto rest = std::string_view{line};
+  const auto cmd = text::nextWord(rest);
+  if (!cmd)
+    return;
+  if (*cmd == "mood")
+  {
+    // nodes named "<what>@<mood>.<ext>" show only in their mood; the others always
+    const auto mood = text::nextWord(rest);
+    if (!mood || !root)
+      return;
+    std::function<auto(Node &)->void> walk = [&](Node &n) {
+      const auto name = n.getName();
+      if (const auto at = name.find('@'); at != std::string::npos)
+      {
+        auto tag = name.substr(at + 1);
+        if (const auto dot = tag.rfind('.'); dot != std::string::npos)
+          tag.erase(dot);
+        n.visible = tag == *mood;
+      }
+      for (const auto &c : n.getNodes())
+        walk(*c);
+    };
+    walk(*root);
+    SPDLOG_INFO("mood {}", *mood);
+  }
+  else if (*cmd == "look")
+  {
+    // look X Y: -1..1, x to the right and y down, as on screen; "look center" straight ahead, "look off" the mouse
+    const auto a = text::nextWord(rest);
+    if (!a || *a == "center")
+      mouseTracking.look(glm::vec2{.0f, .0f});
+    else if (*a == "off")
+      mouseTracking.look(std::nullopt);
+    else if (const auto b = text::nextWord(rest))
+    {
+      const auto x = std::clamp(std::strtof(std::string{*a}.c_str(), nullptr), -1.f, 1.f);
+      const auto y = std::clamp(std::strtof(std::string{*b}.c_str(), nullptr), -1.f, 1.f);
+      mouseTracking.look(glm::vec2{x, -y});
+    }
+  }
+  else
+    SPDLOG_INFO("control: unknown command {}", line);
+}
+
+auto App::makeRobot() -> void
+{
+  // The robot Vera avatar from lets-play's sprites, all on one canvas so the layers stack: body.png, then per mood
+  // eyes@<mood>.png (2x2: open, half, closed, half) and mouth@<mood>.png (4x4: the 15 visemes in Mouth's order).
+  // Neutral shows at first; a green background for OBS's chroma key.
+  auto r = std::make_unique<Root>(lib, undo);
+  r->bg(ImVec4{.0f, 1.f, .0f, 1.f});
+  // all of her under a bouncer: she bobs up with the loudness of her voice and settles when she is quiet
+  auto bounce = std::make_shared<Bouncer2>(lib, undo, audioIn, "bounce");
+  bounce->set(40.f, 60.f);
+  r->addChild(bounce);
+  bounce->addChild(std::make_shared<AnimSprite>(lib, undo, "body.png"));
+  auto moods = std::vector<std::string>{};
+  for (const auto &e : std::filesystem::directory_iterator("."))
+  {
+    const auto f = e.path().filename().string();
+    if (f.starts_with("eyes@") && f.ends_with(".png"))
+      moods.push_back(f.substr(5, f.size() - 9));
+  }
+  std::sort(std::begin(moods), std::end(moods));
+  for (const auto &mood : moods)
+  {
+    auto eyes = std::make_shared<LookBlink>(mouseTracking, lib, undo, "eyes@" + mood + ".png");
+    eyes->sheet().grid(2, 2, 4);
+    eyes->blinkFrames(0, 2);
+    eyes->visible = mood == "neutral";
+    bounce->addChild(eyes);
+    auto mouth = std::make_shared<SpriteSheetMouth>(wav2Visemes, lib, undo, "mouth@" + mood + ".png");
+    mouth->sheet().grid(4, 4, 15);
+    mouth->visible = mood == "neutral";
+    bounce->addChild(mouth);
+  }
+  root = std::move(r);
 }
 
 auto App::render(float dt) -> void
@@ -287,6 +391,8 @@ auto App::renderUi(float /*dt*/) -> void
     return;
   if (!showUi)
   {
+    if (control) // on stream, driven by an AI: nothing but the avatar (U still shows the UI)
+      return;
     if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
       style.Colors[ImGuiCol_WindowBg].w = .2f;
     auto showUiWindow = Ui::Window("##Show UI");
@@ -830,7 +936,9 @@ auto App::tick() -> void
 
 App::~App()
 {
-  savePrj();
+  // Driven by an AI, the project only shows; its moods change what is visible, which must not be saved over it.
+  if (!control)
+    savePrj();
 
   // Cleanup
   ImGui_ImplOpenGL3_Shutdown();

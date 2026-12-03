@@ -18,11 +18,22 @@ MouseTracking::MouseTracking(uv::Uv &uv) : prepare(uv.createPrepare())
 
 auto MouseTracking::tick() -> void
 {
+  if (lookDir)
+  {
+    for (auto mouseSink : mouseSinks)
+      mouseSink.get().lookAt(*lookDir);
+    return;
+  }
   const auto projMat = getProjMat();
   int x, y;
   SDL_GetGlobalMouseState(&x, &y);
   for (auto mouseSink : mouseSinks)
     mouseSink.get().ingest(projMat, glm::vec2{1.f * x, 1.f * y});
+}
+
+auto MouseTracking::look(std::optional<glm::vec2> dir) -> void
+{
+  lookDir = dir;
 }
 
 auto MouseTracking::reg(MouseSink &v) -> void

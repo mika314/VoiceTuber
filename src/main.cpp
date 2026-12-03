@@ -1,3 +1,5 @@
+#include <cstdio>
+#include <cstdlib>
 // Dear ImGui: standalone example application for SDL2 + OpenGL
 // (SDL is a cross-platform general purpose library for handling windows, inputs, OpenGL/Vulkan/Metal
 // graphics context creation, etc.) If you are new to Dear ImGui, read documentation from the docs/
@@ -41,9 +43,14 @@ int main(int argc, char **argv)
   SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
   SDL_WindowFlags window_flags =
     (SDL_WindowFlags)(SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_MAXIMIZED);
+  auto winW = 1280;
+  auto winH = 720;
+  // VOICETUBER_WINDOW=WxH: a window of exactly that size, for OBS to capture (an avatar on stream)
+  if (const auto size = std::getenv("VOICETUBER_WINDOW"); size && std::sscanf(size, "%dx%d", &winW, &winH) == 2)
+    window_flags = (SDL_WindowFlags)(SDL_WINDOW_OPENGL);
 
   auto window =
-    sdl::Window{"VoiceTuber", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 1280, 720, window_flags};
+    sdl::Window{"VoiceTuber", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, winW, winH, window_flags};
 
   auto appIco = sdl::Surface("assets/app-icon.bmp");
   window.setIcon(appIco.get());
