@@ -1,6 +1,6 @@
 #include "wav-2-visemes.hpp"
 #include <pocketsphinx.h>
-#include <scn/scn.h>
+#include "text.hpp"
 #include <spdlog/spdlog.h>
 #include <stdexcept>
 #include <unordered_map>
@@ -65,10 +65,9 @@ auto Wav2Visemes::ingest(Wav wav, bool /*overlap*/) -> void
     {
       std::string_view str = hyp;
       std::string_view phoneme = "SIL";
-      while (auto result = scn::scan_value<std::string_view>(str))
+      while (auto next = text::nextWord(str))
       {
-        str = result.range_as_string_view();
-        auto const tmp = result.value();
+        auto const tmp = *next;
         if (tmp[0] != '+')
           phoneme = tmp;
       }

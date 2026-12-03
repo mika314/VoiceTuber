@@ -5,7 +5,9 @@ CompileFlags:
     - "-I.coddle/libs_src/cpptoml/include"
     - "-I.coddle/libs_src/glm/"
     - "-I.coddle/libs_src/imgui/"
+    - "-I.coddle/libs_src/rapidjson/include"
     - "-I.coddle/libs_src/stb/"
+    - "-I/home/mika/prj/VoiceTuber/.deps/include"
     - "-I/home/mika/prj/VoiceTuber/.deps/include/SDL2"
     - "-I/home/mika/prj/VoiceTuber/.deps/include/pocketsphinx"
     - "-I/usr/include/SDL2"
@@ -13,6 +15,9 @@ CompileFlags:
     - "-I/usr/include/libpng16"
 
     # Definitions
+    - "-DSPDLOG_COMPILED_LIB"
+    - "-DSPDLOG_FMT_EXTERNAL"
+    - "-DSPDLOG_SHARED_LIB"
     - "-DWITH_GZFILEOP"
     - "-D_GNU_SOURCE=1"
     - "-D_REENTRANT"

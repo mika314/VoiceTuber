@@ -10,7 +10,7 @@
 #include <numeric>
 
 #include <rapidjson/document.h>
-#include <scn/scn.h>
+#include "text.hpp"
 #include <spdlog/spdlog.h>
 #include <sstream>
 
@@ -246,11 +246,8 @@ auto Gpt::countWords(const Msg &msg) const -> int
   std::string_view str = msg.msg;
 
   std::size_t count = 0;
-  while (auto result = scn::scan_value<std::string_view>(str))
-  {
-    str = result.range_as_string_view();
+  while (text::nextWord(str))
     ++count;
-  }
   return count;
 }
 

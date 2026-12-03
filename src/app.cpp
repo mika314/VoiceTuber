@@ -1,5 +1,6 @@
 #include <fmt/format.h>
 #include "app.hpp"
+#include <vector>
 #include "add-as-dialog.hpp"
 #include "ai-mouth.hpp"
 #include "anim-sprite.hpp"
@@ -767,11 +768,19 @@ auto App::savePrj() -> void
 {
   if (!root)
     return;
-  OStrm strm;
-  ::ser(strm, saveVersion());
-  root->saveAll(strm);
-  std::ofstream st("prj.tpp", std::ofstream::binary);
-  st.write(strm.str().data(), strm.str().size());
+  // ser's OStrm writes into a fixed buffer and stops at its end: grow it until the whole project fits.
+  for (auto buf = std::vector<char>(1 << 20);; buf.resize(buf.size() * 2))
+  {
+    OStrm strm(buf.data(), buf.data() + buf.size());
+    ::ser(strm, saveVersion());
+    root->saveAll(strm);
+    if (strm.size() < buf.size())
+    {
+      std::ofstream st("prj.tpp", std::ofstream::binary);
+      st.write(buf.data(), static_cast<std::streamsize>(strm.size()));
+      return;
+    }
+  }
 }
 
 auto App::addNode(const std::string &class_, const std::string &name) -> void

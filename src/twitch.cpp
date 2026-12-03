@@ -6,7 +6,7 @@
 #include "twitch.hpp"
 #include <algorithm>
 #include <optional>
-#include <scn/scn.h>
+#include "text.hpp"
 #include <spdlog/spdlog.h>
 #include <stdexcept>
 #include <vector>
@@ -269,9 +269,9 @@ auto Twitch::parseMsg() -> void
       {
         std::string_view str(token.begin() + 1, token.end());
         std::string_view tag;
-        while (auto result = scn::getline(str, tag, ';'))
+        while (auto next = text::nextField(str, ';'))
         {
-          str = result.range_as_string_view();
+          tag = *next;
           const auto pos = tag.find('=');
           tags.emplace_back(tag.substr(0, pos), tag.substr(pos + 1));
         }
@@ -319,8 +319,8 @@ auto Twitch::parseMsg() -> void
             }
 
             int r, g, b;
-            [[maybe_unused]] auto const result = scn::scan(hexString, "#{:2x}{:2x}{:2x}", r, g, b);
-            assert(!result.error());
+            if (!text::hexColor(hexString, r, g, b))
+              return glm::vec3{0.f, 0.f, 0.f};
 
             return glm::vec3(r / 255.0f, g / 255.0f, b / 255.0f);
           }(tag.second);

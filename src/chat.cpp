@@ -6,7 +6,8 @@
 #include "no-voice.hpp"
 #include "ui.hpp"
 #include "undo.hpp"
-#include <scn/scn.h>
+#include "text.hpp"
+#include <fmt/ranges.h>
 #include <sdlpp/sdlpp.hpp>
 #include <spdlog/spdlog.h>
 
@@ -59,9 +60,7 @@ static auto eq(const std::vector<std::string_view> &words, size_t i, size_t j, s
 
 static auto dedup(std::string_view var)
 {
-  std::vector<std::string_view> words;
-  [[maybe_unused]] auto const result = scn::scan_list(var, words);
-  assert(!result.error());
+  auto words = text::words(var);
   for (bool didUpdate = true; didUpdate;)
   {
     didUpdate = false;
@@ -234,10 +233,9 @@ auto Chat::wrapText(std::string_view text, float initial_offset) const -> std::v
 {
   std::vector<std::string> lines;
   std::string line;
-  while (auto result = scn::scan_value<std::string_view>(text))
+  while (auto next = text::nextWord(text))
   {
-    text = result.range_as_string_view();
-    auto const word = result.value();
+    auto const word = *next;
 
     if (line.empty())
       line += word;

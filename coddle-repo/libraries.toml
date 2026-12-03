@@ -1,12 +1,28 @@
 [[library]]
 type="git"
 name="imgui"
-version="docking"
+version="v1.91.2-docking"
 path="https://github.com/ocornut/imgui.git"
+postClone="cp backends/imgui_impl_sdl2.* backends/imgui_impl_opengl3.* backends/imgui_impl_opengl3_loader.h ."
 includes=[
   "imgui.h",
+  "imgui_impl_sdl2.h",
+  "imgui_impl_opengl3.h",
 ]
 incdir="."
+
+[[library]]
+type="git"
+name="rapidjson"
+version="master"
+path="https://github.com/Tencent/rapidjson.git"
+postClone="rm -rf bin example test thirdparty doc docker contrib"
+includes=[
+  "rapidjson/document.h",
+  "rapidjson/writer.h",
+  "rapidjson/stringbuffer.h",
+]
+incdir="include"
 
 [[library]]
 type="git"
@@ -15,3 +31,13 @@ name="stb"
 path="https://github.com/nothings/stb.git"
 includes=["stb_image.h"]
 incdir="."
+
+[[library]]
+type="pkgconfig"
+name="fmt"
+includes=["fmt/core.h", "fmt/format.h", "fmt/ranges.h"]
+
+[[library]]
+type="pkgconfig"
+name="spdlog"
+includes=["spdlog/spdlog.h"]

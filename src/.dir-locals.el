@@ -4,7 +4,9 @@
                                               ".coddle/libs_src/cpptoml/include"
                                               ".coddle/libs_src/glm/"
                                               ".coddle/libs_src/imgui/"
+                                              ".coddle/libs_src/rapidjson/include"
                                               ".coddle/libs_src/stb/"
+                                              "/home/mika/prj/VoiceTuber/.deps/include"
                                               "/home/mika/prj/VoiceTuber/.deps/include/SDL2"
                                               "/home/mika/prj/VoiceTuber/.deps/include/pocketsphinx"
                                               "/usr/include/SDL2"
@@ -12,6 +14,9 @@
                                               "/usr/include/libpng16"
                                               ))
               (flycheck-clang-definitions . (
+                                             "SPDLOG_COMPILED_LIB"
+                                             "SPDLOG_FMT_EXTERNAL"
+                                             "SPDLOG_SHARED_LIB"
                                              "WITH_GZFILEOP"
                                              "_GNU_SOURCE=1"
                                              "_REENTRANT"
