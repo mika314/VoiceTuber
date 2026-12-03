@@ -1,3 +1,4 @@
+#include <fmt/format.h>
 #include "azure-tts.hpp"
 #include "audio-sink.hpp"
 #include "azure-token.hpp"

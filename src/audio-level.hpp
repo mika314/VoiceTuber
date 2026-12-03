@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include "audio-sink.hpp"
 
 class AudioLevel final : public AudioSink

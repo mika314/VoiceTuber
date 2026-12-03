@@ -1,3 +1,4 @@
+#include <fmt/format.h>
 #include "texture.hpp"
 #include "file.hpp"
 #include <cassert>

@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include "azure-stt.hpp"
 #include "azure-token.hpp"
 #include "azure-tts.hpp"

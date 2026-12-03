@@ -1,3 +1,4 @@
+#include <fmt/format.h>
 #include "image-list.hpp"
 #include "file-open.hpp"
 #include "imgui-helpers.hpp"

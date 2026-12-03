@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include "audio-level.hpp"
 #include "dialog.hpp"
 

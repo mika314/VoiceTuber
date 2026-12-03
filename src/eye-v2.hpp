@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include "anim-sprite.hpp"
 #include "mouse-sink.hpp"
 

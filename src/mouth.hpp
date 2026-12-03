@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include "image-list.hpp"
 #include "node.hpp"
 #include "sprite-sheet.hpp"

@@ -1,3 +1,4 @@
+#include <fmt/format.h>
 #include "chat.hpp"
 #include "audio-sink.hpp"
 #include "imgui-helpers.hpp"

@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include "dialog.hpp"
 #include "lib.hpp"
 #include "node.hpp"

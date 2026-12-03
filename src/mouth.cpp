@@ -5,6 +5,7 @@
 #include "undo.hpp"
 #include "wav-2-visemes.hpp"
 #include <fmt/core.h>
+#include <fmt/format.h>
 #include <imgui.h>
 #include <spdlog/spdlog.h>
 

@@ -1,3 +1,4 @@
+#include <fmt/format.h>
 #include "app.hpp"
 #include "add-as-dialog.hpp"
 #include "ai-mouth.hpp"

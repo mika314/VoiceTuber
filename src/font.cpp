@@ -1,3 +1,4 @@
+#include <fmt/format.h>
 #include "font.hpp"
 #include "file.hpp"
 #include <spdlog/spdlog.h>

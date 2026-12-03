@@ -1,0 +1,48 @@
+((c++-mode . (
+              (flycheck-clang-include-path . (
+                                              ".coddle/libs_src"
+                                              ".coddle/libs_src/cpptoml/include"
+                                              ".coddle/libs_src/glm/"
+                                              ".coddle/libs_src/imgui/"
+                                              ".coddle/libs_src/stb/"
+                                              "/home/mika/prj/VoiceTuber/.deps/include/SDL2"
+                                              "/home/mika/prj/VoiceTuber/.deps/include/pocketsphinx"
+                                              "/usr/include/SDL2"
+                                              "/usr/include/freetype2"
+                                              "/usr/include/libpng16"
+                                              ))
+              (flycheck-clang-definitions . (
+                                             "WITH_GZFILEOP"
+                                             "_GNU_SOURCE=1"
+                                             "_REENTRANT"
+                                             ))
+              (flycheck-clang-args . (
+                                      "-std=c++26"
+                                      "-Weverything"
+                                      "-Wno-c++98-compat"
+                                      "-Wno-c++98-compat-pedantic"
+                                      "-Wno-unreachable-code-loop-increment"
+                                      "-Wno-exit-time-destructors"
+                                      "-Wno-reserved-macro-identifier"
+                                      "-Wno-padded"
+                                      "-Wno-disabled-macro-expansion"
+                                      "-Wno-reserved-identifier"
+                                      "-Wno-old-style-cast"
+                                      "-Wno-shadow-field-in-constructor"
+                                      "-Wno-sign-conversion"
+                                      "-Wno-weak-vtables"
+                                      "-Wno-documentation-deprecated-sync"
+                                      "-Wno-global-constructors"
+                                      "-Wall"
+                                      "-Wextra"
+                                      "-Wno-double-promotion"
+                                      "-Wno-implicit-int-conversion"
+                                      "-Wno-cast-qual"
+                                      "-Wno-bad-function-cast"
+                                      "-Wno-implicit-int-float-conversion"
+                                      "-Wno-zero-as-null-pointer-constant"
+                                      "-gdwarf-3"
+                                      "-O3"
+                                      "-march=native"
+                                      ))
+              )))

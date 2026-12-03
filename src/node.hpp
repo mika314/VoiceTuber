@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include "lib.hpp"
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/vec2.hpp>

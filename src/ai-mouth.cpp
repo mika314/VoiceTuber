@@ -1,6 +1,7 @@
 #include "ai-mouth.hpp"
 
 #include <fmt/core.h>
+#include <fmt/format.h>
 #include <spdlog/spdlog.h>
 
 #include "audio-in.hpp"
